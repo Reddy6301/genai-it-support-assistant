@@ -1,7 +1,9 @@
 ﻿import asyncio, hashlib
 from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, HTTPException
-from pydantic import BaseModel
+import logging
+from typing import Annotated
+from pydantic import BaseModel, StringConstraints
 from app.rag import answer
 from app.pipeline import index_pdf
 
@@ -9,8 +11,10 @@ app = FastAPI(title="IT Support Assistant")
 DATA_DIR = Path("data")
 MAX_BYTES = 10 * 1024 * 1024
 
+log = logging.getLogger("app")
+
 class QueryIn(BaseModel):
-    question: str
+    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
 
 @app.get("/health")
 def health():
@@ -50,5 +54,7 @@ def query(body: QueryIn):
     try:
         return answer(body.question)
     except Exception:
+        log.exception("answer failed")
         raise HTTPException(502, "Answer service failed")
+
 

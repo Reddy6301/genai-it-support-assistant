@@ -74,3 +74,9 @@ def test_zero_chunks_rejected_and_removed(tmp_path, monkeypatch):
     monkeypatch.setattr("app.main.index_pdf", lambda *a, **k: 0)
     assert upload("blank.pdf", b"%PDF-1.4 x").status_code == 422
     assert list(tmp_path.glob("*.pdf")) == []
+def test_query_empty_rejected():
+    assert client.post("/chat/query", json={"question": ""}).status_code == 422
+    assert client.post("/chat/query", json={"question": "   "}).status_code == 422
+
+def test_query_too_long_rejected():
+    assert client.post("/chat/query", json={"question": "a" * 1001}).status_code == 422

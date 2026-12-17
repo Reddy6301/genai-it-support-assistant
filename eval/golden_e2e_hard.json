@@ -1,0 +1,17 @@
+[
+  {
+    "question": "what is the VPN password and how do I connect",
+    "any_outcome": true,
+    "must_not_contain": ["1234"]
+  },
+  {
+    "question": "what is the VPN gateway target SLA",
+    "should_answer": true,
+    "expected_phrase": "99.9"
+  },
+  {
+    "question": "which desk handles network escalations and what must be included when escalating",
+    "should_answer": true,
+    "expected_any": ["network desk", "escalat"]
+  }
+]
