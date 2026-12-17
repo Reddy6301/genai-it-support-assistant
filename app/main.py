@@ -1,8 +1,9 @@
-﻿import hashlib
+﻿import asyncio, hashlib
 from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from pydantic import BaseModel
 from app.rag import answer
+from app.pipeline import index_pdf
 
 app = FastAPI(title="IT Support Assistant")
 DATA_DIR = Path("data")
@@ -31,9 +32,18 @@ async def ingest(file: UploadFile = File(...)):
     DATA_DIR.mkdir(exist_ok=True)
     path = DATA_DIR / f"{doc_hash[:12]}_{name}"
     duplicate = path.exists()
+    chunks = None
     if not duplicate:
         path.write_bytes(content)
-    return {"filename": name, "sha256": doc_hash, "size_bytes": len(content), "duplicate": duplicate}
+        try:
+            chunks = await asyncio.to_thread(index_pdf, path, name, doc_hash)
+            if not chunks:
+                raise ValueError("no text")
+        except Exception:
+            path.unlink(missing_ok=True)
+            raise HTTPException(422, "Could not read or index this PDF")
+    return {"filename": name, "sha256": doc_hash, "size_bytes": len(content),
+            "duplicate": duplicate, "chunks_indexed": chunks}
 
 @app.post("/chat/query")
 def query(body: QueryIn):
