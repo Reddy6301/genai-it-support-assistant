@@ -1,0 +1,21 @@
+[
+  {"question": "VPN keeps disconnecting", "expected_heading_contains": "VPN", "in_scope": true},
+  {"question": "VPN", "expected_heading_contains": "VPN", "in_scope": true},
+  {"question": "vpn droping randomlly", "expected_heading_contains": "VPN", "in_scope": true},
+  {"question": "steps when vpn fails to connect", "expected_heading_contains": "VPN", "in_scope": true},
+  {"question": "wifi has no internet before vpn", "expected_heading_contains": "Wi-Fi", "in_scope": true},
+  {"question": "check local wifi connection", "expected_heading_contains": "Wi-Fi", "in_scope": true},
+  {"question": "vpn stuck on connecting what first step", "expected_heading_contains": "Symptoms", "in_scope": true},
+  {"question": "quick fixes for vpn symptoms", "expected_heading_contains": "Symptoms", "in_scope": true},
+  {"question": "when to escalate to helpdesk", "expected_heading_contains": "Contact IT", "in_scope": true},
+  {"question": "cannot reach company network from home", "expected_heading_contains": "VPN", "in_scope": true},
+  {"question": "how do I bake a chocolate cake", "expected_heading_contains": null, "in_scope": false},
+  {"question": "how do I set up a printer", "expected_heading_contains": null, "in_scope": false},
+  {"question": "reset my outlook password", "expected_heading_contains": null, "in_scope": false},
+  {"question": "best laptop for video editing", "expected_heading_contains": null, "in_scope": false},
+  {"question": "company holiday calendar 2026", "expected_heading_contains": null, "in_scope": false},
+  {"question": "how do I set up VPN on my phone", "expected_heading_contains": null, "in_scope": false},
+  {"question": "what is the VPN server address", "expected_heading_contains": null, "in_scope": false},
+  {"question": "how do I reset my Wi-Fi router", "expected_heading_contains": null, "in_scope": false},
+  {"question": "my VPN license expired how do I renew", "expected_heading_contains": null, "in_scope": false}
+]
