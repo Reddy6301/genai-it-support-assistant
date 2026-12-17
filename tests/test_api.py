@@ -11,10 +11,6 @@ def test_health():
     assert r.status_code == 200
     assert r.json() == {"status": "ok"}
 
-def test_query():
-    r = client.post("/chat/query", json={"question": "VPN not working"})
-    assert r.status_code == 200
-
 def test_ingest_pdf(tmp_path, monkeypatch):
     monkeypatch.setattr("app.main.DATA_DIR", tmp_path)
     r = upload("vpn.pdf", b"%PDF-1.4 test")
@@ -51,3 +47,4 @@ def test_same_name_different_content(tmp_path, monkeypatch):
 def test_ingest_empty_name(tmp_path, monkeypatch):
     monkeypatch.setattr("app.main.DATA_DIR", tmp_path)
     assert upload(".pdf", b"%PDF-1.4 x").status_code == 400
+

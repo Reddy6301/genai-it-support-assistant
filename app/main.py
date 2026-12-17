@@ -2,6 +2,7 @@
 from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from pydantic import BaseModel
+from app.rag import answer
 
 app = FastAPI(title="IT Support Assistant")
 DATA_DIR = Path("data")
@@ -36,4 +37,8 @@ async def ingest(file: UploadFile = File(...)):
 
 @app.post("/chat/query")
 def query(body: QueryIn):
-    return {"answer": "not implemented yet", "question": body.question}
+    try:
+        return answer(body.question)
+    except Exception:
+        raise HTTPException(502, "Answer service failed")
+
