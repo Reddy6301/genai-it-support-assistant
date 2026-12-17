@@ -1,0 +1,50 @@
+[
+  {
+    "chunk_id": "c72751319568-0",
+    "source_file": "VPN and Wi-Fi Troubleshooting Guide.pdf",
+    "page_number": 1,
+    "heading": "1. Wi-Fi Connection Checks",
+    "department": "IT",
+    "allowed_roles": [
+      "employee"
+    ],
+    "doc_hash": "c72751319568cec883ba8c726744af1493a50cb3de751a1627eac6f7a4b248d3",
+    "text": "1. Wi-Fi Connection Checks\nBefore connecting to the corporate VPN, verify that your local Wi-Fi link is stable and has internet access.\n1. Confirm Wi-Fi is turned on and connected to the intended network (avoid weak guest hotspots).\n2. Toggle Wi-Fi off for 10 seconds and back on if pages time out.\n3. Forget the network and reconnect if prompted for credentials or security updates.\n4. Move closer to the router or switch between 2.4 GHz and 5 GHz bands if signal strength is low."
+  },
+  {
+    "chunk_id": "c72751319568-1",
+    "source_file": "VPN and Wi-Fi Troubleshooting Guide.pdf",
+    "page_number": 1,
+    "heading": "2. VPN Troubleshooting Steps",
+    "department": "IT",
+    "allowed_roles": [
+      "employee"
+    ],
+    "doc_hash": "c72751319568cec883ba8c726744af1493a50cb3de751a1627eac6f7a4b248d3",
+    "text": "2. VPN Troubleshooting Steps\nIf your VPN client fails to connect or drops unexpectedly, work through these steps in order:\n- Check base internet: Open a standard webpage with the VPN disconnected to confirm your local network works.\n- Restart the VPN client: Fully quit the VPN application from the system tray and reopen it.\n- Verify system clock: Ensure automatic date and time is enabled, as clock drift can break VPN authentication tokens.\n- Switch gateway/region: Try an alternate regional VPN gateway if the primary server is slow or unreachable."
+  },
+  {
+    "chunk_id": "c72751319568-2",
+    "source_file": "VPN and Wi-Fi Troubleshooting Guide.pdf",
+    "page_number": 1,
+    "heading": "3. Common Symptoms & Quick Fixes",
+    "department": "IT",
+    "allowed_roles": [
+      "employee"
+    ],
+    "doc_hash": "c72751319568cec883ba8c726744af1493a50cb3de751a1627eac6f7a4b248d3",
+    "text": "3. Common Symptoms & Quick Fixes\nSymptom, 1 = Likely Cause. Symptom, 2 = First Step to Try. VPN stuck on connecting, 1 = Blocked port or unstable Wi-Fi. VPN stuck on connecting, 2 = Reconnect Wi-Fi and retry VPN. Connected to VPN, no internal sites, 1 = DNS or routing issue. Connected to VPN, no internal sites, 2 = Disconnect, restart VPN client, reconnect. Frequent disconnects, 1 = Weak wireless signal. Frequent disconnects, 2 = Move closer to access point or use wired link"
+  },
+  {
+    "chunk_id": "c72751319568-3",
+    "source_file": "VPN and Wi-Fi Troubleshooting Guide.pdf",
+    "page_number": 1,
+    "heading": "4. When to Contact IT Support",
+    "department": "IT",
+    "allowed_roles": [
+      "employee"
+    ],
+    "doc_hash": "c72751319568cec883ba8c726744af1493a50cb3de751a1627eac6f7a4b248d3",
+    "text": "4. When to Contact IT Support\nEscalate to the IT helpdesk if a fresh restart and network reset do not resolve the issue. Note your operating system, VPN client status, and any error message shown on screen."
+  }
+]
