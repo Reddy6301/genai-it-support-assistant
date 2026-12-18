@@ -1,14 +1,14 @@
 [
-{"question": "what is the VPN gateway target SLA", "should_answer": true, "expected_phrase": "99.9", "expected_page": 2},
-{"question": "which support desk handles laptop provisioning", "should_answer": true, "expected_phrase": "Hardware Desk", "expected_page": 2},
-{"question": "what is the target uptime for email access", "should_answer": true, "expected_phrase": "99.5", "expected_page": 2},
-{"question": "what should I include when escalating a multi-user outage", "should_answer": true, "expected_phrase": "timestamp", "expected_page": 3},
-{"question": "what device hygiene rules apply to public Wi-Fi", "should_answer": true, "expected_phrase": "public Wi-Fi", "expected_page": 4},
-{"question": "what should I check before starting remote work", "should_answer": true, "expected_phrase": "VPN client", "expected_page": 1},
-{"question": "vpn keeps disconneting what are the steps", "should_answer": true, "expected_phrase": "internet", "expected_page": 1},
-{"question": "when should I contact IT support for network issues", "should_answer": true, "expected_phrase": "Network Desk", "expected_page": 1},
-{"question": "how do I set up VPN on my phone", "should_answer": false},
-{"question": "what is the SLA for video conferencing or Zoom", "should_answer": false},
-{"question": "how do I request a replacement monitor or docking station", "should_answer": false},
-{"question": "how do I bake a chocolate cake", "should_answer": false}
+  {"question": "what is the VPN gateway target SLA", "should_answer": true, "expected_phrase": "99.9", "expected_all": ["95.0", "99.9"], "expected_page": 2},
+  {"question": "which support desk handles laptop provisioning", "should_answer": true, "expected_phrase": "Hardware Desk", "expected_page": 2},
+  {"question": "what is the target uptime for email access", "should_answer": true, "expected_phrase": "99.5", "expected_page": 2},
+  {"question": "what should I include when escalating a multi-user outage", "should_answer": true, "expected_phrase": "timestamp", "expected_page": 3},
+  {"question": "what device hygiene rules apply to public Wi-Fi", "should_answer": true, "expected_phrase": "public Wi-Fi", "expected_page": 4},
+  {"question": "what should I check before starting remote work", "should_answer": true, "expected_phrase": "VPN client", "expected_page": 1},
+  {"question": "vpn keeps disconneting what are the steps", "should_answer": true, "expected_phrase": "internet", "expected_page": 1},
+  {"question": "when should I contact IT support for network issues", "should_answer": true, "expected_phrase": "Network Desk", "expected_page": 1},
+  {"question": "how do I set up VPN on my phone", "should_answer": false},
+  {"question": "what is the SLA for video conferencing or Zoom", "should_answer": false},
+  {"question": "how do I request a replacement monitor or docking station", "should_answer": false},
+  {"question": "how do I bake a chocolate cake", "should_answer": false}
 ]

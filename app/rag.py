@@ -52,7 +52,7 @@ def _is_retryable(exc: BaseException) -> bool:
     if code in (429, 503, "429", "503"):
         return True
     msg = str(exc)
-    return "503" in msg or "429" in msg or "UNAVAILABLE" in msg or "RESOURCE_EXHAUSTED" in msg
+    return "UNAVAILABLE" in msg or "RESOURCE_EXHAUSTED" in msg
 
 
 _retry_policy = retry(

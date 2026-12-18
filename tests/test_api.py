@@ -155,3 +155,14 @@ def test_retry_not_attempted_on_400_error(monkeypatch):
         rag.answer("test question")
 
     assert calls == 1
+
+
+def test_retry_not_attempted_on_400_with_429_in_message(monkeypatch):
+    monkeypatch.setattr(rag._generate_content.retry, "sleep", lambda _: None)
+    mock_gen = MagicMock(side_effect=FakeAPIError(400, "quota 429 text in bad request"))
+    mock_client = SimpleNamespace(models=SimpleNamespace(generate_content=mock_gen))
+    monkeypatch.setattr(rag, "_gen", lambda: mock_client)
+
+    with pytest.raises(FakeAPIError):
+        rag._generate_content("Question: test")
+    assert mock_gen.call_count == 1
