@@ -106,10 +106,12 @@ def answer(question):
         for _, p in chunks
     )
     resp = _generate_content(f"Question: {question}\n\nContext:\n{context}")
-    out = resp.parsed
+    out = getattr(resp, "parsed", None) if resp is not None else None
+    if out is None or not out.answerable or not out.answer.strip():
+        return refusal()
     valid = {p["chunk_id"]: p for _, p in chunks}
     cited = [valid[c] for c in out.chunk_ids if c in valid]
-    if not out.answerable or not cited:
+    if not cited:
         return refusal()
     citations = [
         {
