@@ -126,3 +126,32 @@ def test_generate_retries_exhaust_after_3_attempts(monkeypatch):
     with pytest.raises(FakeAPIError):
         rag._generate_content("Question: test")
     assert mock_gen.call_count == 3
+
+
+def test_retry_not_attempted_on_400_error(monkeypatch):
+    calls = 0
+
+    def fake_retrieve(question):
+        return [(
+            0.9,
+            {
+                "chunk_id": "c1",
+                "source_file": "doc.pdf",
+                "page_number": 1,
+                "heading": "H",
+                "text": "body",
+            },
+        )]
+
+    def fake_generate(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        raise FakeAPIError(400, "invalid argument")
+
+    monkeypatch.setattr(rag, "retrieve", fake_retrieve)
+    monkeypatch.setattr(rag, "_generate_content", fake_generate)
+
+    with pytest.raises(FakeAPIError):
+        rag.answer("test question")
+
+    assert calls == 1
