@@ -6,7 +6,7 @@
 {"question": "what device hygiene rules apply to public Wi-Fi", "should_answer": true, "expected_phrase": "public Wi-Fi", "expected_page": 4},
 {"question": "what should I check before starting remote work", "should_answer": true, "expected_phrase": "VPN client", "expected_page": 1},
 {"question": "vpn keeps disconneting what are the steps", "should_answer": true, "expected_phrase": "internet", "expected_page": 1},
-{"question": "when should I contact IT support for network issues", "should_answer": true, "expected_phrase": "helpdesk", "expected_page": 1},
+{"question": "when should I contact IT support for network issues", "should_answer": true, "expected_phrase": "Network Desk", "expected_page": 1},
 {"question": "how do I set up VPN on my phone", "should_answer": false},
 {"question": "what is the SLA for video conferencing or Zoom", "should_answer": false},
 {"question": "how do I request a replacement monitor or docking station", "should_answer": false},
