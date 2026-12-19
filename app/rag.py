@@ -1,10 +1,16 @@
 ﻿import logging
+import threading
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Iterator
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from pydantic import BaseModel
 from qdrant_client import QdrantClient
+from qdrant_client.models import FieldCondition, Filter, MatchValue
 from tenacity import before_sleep_log, retry, retry_if_exception, stop_after_attempt, wait_exponential
+from app.registry import DEFAULT_REGISTRY_PATH, DocumentRegistry
 
 load_dotenv()
 log = logging.getLogger(__name__)
@@ -29,8 +35,61 @@ class LLMAnswer(BaseModel):
     chunk_ids: list[str]
 
 
+REGISTRY_PATH = DEFAULT_REGISTRY_PATH
+QDRANT_PATH = Path("qdrant_data")
+
 _client = None
 _db = None
+_reg: DocumentRegistry | None = None
+_singleton_lock = threading.Lock()
+
+
+class ReadWriteGate:
+    """Stdlib Condition-based read/write gate for retrieval vs. Qdrant cleanup."""
+
+    def __init__(self) -> None:
+        self._cond = threading.Condition()
+        self._readers = 0
+        self._writers_waiting = 0
+        self._writer_active = False
+
+    @contextmanager
+    def read(self) -> Iterator[None]:
+        with self._cond:
+            while self._writer_active or self._writers_waiting > 0:
+                self._cond.wait()
+            self._readers += 1
+        try:
+            yield
+        finally:
+            with self._cond:
+                self._readers -= 1
+                if self._readers == 0:
+                    self._cond.notify_all()
+
+    @contextmanager
+    def write(self) -> Iterator[None]:
+        with self._cond:
+            self._writers_waiting += 1
+            try:
+                while self._writer_active or self._readers > 0:
+                    self._cond.wait()
+                self._writer_active = True
+            finally:
+                self._writers_waiting -= 1
+        try:
+            yield
+        finally:
+            with self._cond:
+                self._writer_active = False
+                self._cond.notify_all()
+
+
+_gate = ReadWriteGate()
+
+
+def _rw_gate() -> ReadWriteGate:
+    return _gate
 
 
 def _gen():
@@ -42,9 +101,31 @@ def _gen():
 
 def _qdrant():
     global _db
-    if _db is None:
-        _db = QdrantClient(path="qdrant_data")
-    return _db
+    with _singleton_lock:
+        if _db is None:
+            _db = QdrantClient(path=str(QDRANT_PATH))
+        return _db
+
+
+def _registry() -> DocumentRegistry:
+    global _reg
+    with _singleton_lock:
+        if _reg is None:
+            _reg = DocumentRegistry(REGISTRY_PATH)
+        return _reg
+
+
+def close_singletons() -> None:
+    global _db, _reg
+    with _singleton_lock:
+        reg = _reg
+        db = _db
+        _reg = None
+        _db = None
+    if reg is not None:
+        reg.close()
+    if db is not None:
+        db.close()
 
 
 def _is_retryable(exc: BaseException) -> bool:
@@ -89,7 +170,27 @@ def _generate_content(contents: str):
 
 def retrieve(question):
     emb = _embed_content(question)
-    hits = _qdrant().query_points(COLLECTION, query=emb.embeddings[0].values, limit=TOP_K).points
+    with _rw_gate().read():
+        active = _registry().get_active_versions()
+        if not active:
+            return []
+        active_filter = Filter(
+            should=[
+                Filter(
+                    must=[
+                        FieldCondition(key="doc_id", match=MatchValue(value=v.doc_id)),
+                        FieldCondition(key="version", match=MatchValue(value=v.version)),
+                    ]
+                )
+                for v in active
+            ]
+        )
+        hits = _qdrant().query_points(
+            COLLECTION,
+            query=emb.embeddings[0].values,
+            query_filter=active_filter,
+            limit=TOP_K,
+        ).points
     return [(h.score, h.payload) for h in hits if h.score >= SCORE_THRESHOLD]
 
 

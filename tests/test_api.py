@@ -50,6 +50,22 @@ def test_ingest_too_large(tmp_path, monkeypatch):
     assert upload("big.pdf", b"%PDF" + b"x" * 100).status_code == 413
 
 
+def test_ingest_size_boundaries(tmp_path, monkeypatch):
+    monkeypatch.setattr("app.main.DATA_DIR", tmp_path)
+    monkeypatch.setattr("app.main.MAX_BYTES", 10)
+
+    below = upload("below.pdf", b"%PDF" + b"x" * 5)
+    assert below.status_code == 200
+    assert below.json()["size_bytes"] == 9
+
+    exact = upload("exact.pdf", b"%PDF" + b"x" * 6)
+    assert exact.status_code == 200
+    assert exact.json()["size_bytes"] == 10
+
+    above = upload("above.pdf", b"%PDF" + b"x" * 7)
+    assert above.status_code == 413
+
+
 def test_ingest_duplicate(tmp_path, monkeypatch):
     monkeypatch.setattr("app.main.DATA_DIR", tmp_path)
     upload("a.pdf", b"%PDF-1.4 same")
