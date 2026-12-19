@@ -401,10 +401,14 @@ class DocumentRegistry:
         doc_hash: str,
         size_bytes: int,
         file_path: str | Path,
+        *,
+        allow_repair: bool = False,
     ) -> BeginVersionResult:
         """Register an upload as a pending version or return an active duplicate.
 
         Callers must hold `document_lock(filename)` across the full replacement lifecycle.
+        When `allow_repair=True`, an identical active hash still creates a new pending
+        version so missing or incomplete Qdrant vectors can be safely repaired.
         """
         safe_name = normalize_filename(filename)
         doc_id = safe_name.casefold()
@@ -416,7 +420,7 @@ class DocumentRegistry:
         with self._lock:
             self._operations_started = True
             active = self._fetch_active_version_locked(doc_id)
-            if active is not None and active.doc_hash == normalized_hash:
+            if not allow_repair and active is not None and active.doc_hash == normalized_hash:
                 return BeginVersionResult(
                     is_duplicate=True,
                     version=active,
@@ -698,6 +702,24 @@ class DocumentRegistry:
                     for doc_id, version in targets
                     if (ver := self._fetch_version_locked(doc_id, version)) is not None
                 ]
+
+    def count_documents(self) -> int:
+        """Return total number of registered logical documents."""
+        with self._lock:
+            row = self._conn.execute("SELECT COUNT(*) AS cnt FROM documents").fetchone()
+            return int(row["cnt"])
+
+    def list_all_versions(self) -> list[DocumentVersion]:
+        """Return all recorded versions across all documents."""
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT *
+                FROM document_versions
+                ORDER BY doc_id ASC, version ASC
+                """
+            ).fetchall()
+            return [self._row_to_version(r) for r in rows]
 
     def list_versions(self, doc_id_or_filename: str) -> list[DocumentVersion]:
         """Return all recorded versions for a document in ascending version order."""

@@ -128,3 +128,40 @@ def delete_version_vectors(doc_id: str, version: int) -> None:
                 rag.COLLECTION,
                 points_selector=FilterSelector(filter=_version_filter(doc_id, version)),
             )
+
+
+def verify_active_version_index(doc_id: str, version: int, expected_chunks: int | None) -> bool:
+    """Verify Qdrant contains the exact expected points and deterministic IDs for an active version."""
+    if expected_chunks is None or expected_chunks <= 0:
+        return False
+    db = rag._qdrant()
+    if not db.collection_exists(rag.COLLECTION):
+        return False
+    points = []
+    offset = None
+    flt = _version_filter(doc_id, version)
+    while True:
+        batch, offset = db.scroll(
+            rag.COLLECTION,
+            scroll_filter=flt,
+            limit=100,
+            offset=offset,
+            with_payload=True,
+            with_vectors=False,
+        )
+        points.extend(batch)
+        if len(points) > expected_chunks or offset is None:
+            break
+    if len(points) != expected_chunks:
+        return False
+    seen_ids: set[str] = set()
+    for pt in points:
+        payload = pt.payload or {}
+        if payload.get("doc_id") != doc_id or payload.get("version") != version:
+            return False
+        if not payload.get("chunk_id"):
+            return False
+        if str(pt.id) != _point_id(payload):
+            return False
+        seen_ids.add(str(pt.id))
+    return len(seen_ids) == expected_chunks

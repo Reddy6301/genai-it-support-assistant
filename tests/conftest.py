@@ -15,3 +15,4 @@ def isolated_storage(tmp_path, monkeypatch):
 @pytest.fixture(autouse=True)
 def no_real_indexing(monkeypatch):
     monkeypatch.setattr("app.main.index_pdf", lambda *a, **k: 3)
+    monkeypatch.setattr("app.main.verify_active_version_index", lambda *a, **k: True)

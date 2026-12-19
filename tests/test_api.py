@@ -23,7 +23,11 @@ def upload(name, data):
 def test_health():
     r = client.get("/health")
     assert r.status_code == 200
-    assert r.json() == {"status": "ok"}
+    body = r.json()
+    assert body["status"] == "ok"
+    assert body["registry_available"] is True
+    assert body["qdrant_available"] is True
+    assert body["reconciliation_status"] == "clean"
 
 
 def test_ingest_pdf(tmp_path, monkeypatch):

@@ -8,7 +8,8 @@ from fastapi import FastAPI, UploadFile, File, HTTPException
 from pydantic import BaseModel, StringConstraints
 from app import rag
 from app.rag import answer
-from app.pipeline import delete_version_vectors, index_pdf
+from app.pipeline import delete_version_vectors, index_pdf, verify_active_version_index
+from app.reconcile import get_health_summary
 from app.registry import InvalidFilenameError, normalize_filename
 
 DATA_DIR = Path("data")
@@ -53,7 +54,7 @@ class QueryIn(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return get_health_summary()
 
 def _ingest_sync(name: str, content: bytes, doc_hash: str) -> dict:
     reg = rag._registry()
@@ -62,13 +63,22 @@ def _ingest_sync(name: str, content: bytes, doc_hash: str) -> dict:
         path = DATA_DIR / f"{doc_hash[:12]}_{name}"
         begin = reg.begin_version(name, doc_hash, len(content), path)
         if begin.is_duplicate:
-            return {
-                "filename": name,
-                "sha256": doc_hash,
-                "size_bytes": len(content),
-                "duplicate": True,
-                "chunks_indexed": None,
-            }
+            active_ver = begin.active_version
+            assert active_ver is not None
+            if verify_active_version_index(active_ver.doc_id, active_ver.version, active_ver.chunk_count):
+                return {
+                    "filename": name,
+                    "sha256": doc_hash,
+                    "size_bytes": len(content),
+                    "duplicate": True,
+                    "chunks_indexed": None,
+                }
+            log.warning(
+                "Active version %s v%s failed Qdrant verification; scheduling repair version",
+                active_ver.doc_id,
+                active_ver.version,
+            )
+            begin = reg.begin_version(name, doc_hash, len(content), path, allow_repair=True)
 
         pending = begin.version
         try:
